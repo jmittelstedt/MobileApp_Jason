@@ -17,13 +17,18 @@ class Event {
   final String type;
   final DateTime date;
   final TimeOfDay time;
-
+  final double? latitude;
+  final double? longitude;
+  final String? imagePath;
   Event({
     required this.id,
     required this.title,
     required this.type,
     required this.date,
     required this.time,
+    this.latitude,
+    this.longitude,
+    this.imagePath,
   });
 
   factory Event.fromJson(Map<String, dynamic> json) {

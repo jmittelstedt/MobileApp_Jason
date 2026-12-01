@@ -1,8 +1,13 @@
 import 'package:capstonerest_jason/listeventsscreen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'event_repository.dart';
+
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 
 class CreateEventScreen extends StatefulWidget {
   const CreateEventScreen({super.key, this.event});
@@ -17,6 +22,11 @@ class CreateEventScreenState extends State<CreateEventScreen> {
   String? selectedType;
   DateTime selectedDate = DateTime.now();
   TimeOfDay selectedTime = TimeOfDay.now();
+  double? selectedLatitude;
+  double? selectedLongitude;
+  String? selectedImagePath;
+
+  final ImagePicker imagePicker = ImagePicker();
 
   final TextEditingController titleController = TextEditingController();
 
@@ -42,6 +52,9 @@ class CreateEventScreenState extends State<CreateEventScreen> {
       selectedType = widget.event!.type;
       selectedDate = widget.event!.date;
       selectedTime = widget.event!.time;
+      selectedLatitude = widget.event!.latitude;
+      selectedLongitude = widget.event!.longitude;
+      selectedImagePath = widget.event!.imagePath;
     }
   }
 
@@ -81,6 +94,46 @@ class CreateEventScreenState extends State<CreateEventScreen> {
         "${date.year}";
   }
 
+  Future<void> selectLocation() async {
+    final result = await context.push<Map<String, double>>('/map');
+
+    if (result != null) {
+      setState(() {
+        selectedLatitude = result['latitude'];
+        selectedLongitude = result['longitude'];
+      });
+    }
+    if (selectedLatitude != null && selectedLongitude != null) {
+      context.pop<Map<String, double>>({
+        'latitude': selectedLatitude!,
+        'longitude': selectedLongitude!,
+      });
+    }
+  }
+
+  Future<void> selectImage() async {
+    final XFile? image = await imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+
+    if (image != null) {
+      setState(() {
+        selectedImagePath = image.path;
+      });
+    }
+  }
+
+  Widget displayPickedImage(XFile pickedFile) {
+    if (kIsWeb) {
+      // On web, pickedFile.path is a blob URL
+      return Image.network(pickedFile.path);
+    } else {
+      // On mobile/desktop, use Image.file
+      return Image.file(File(pickedFile.path));
+    }
+  }
+
   void createEvent() {
     if (selectedType == null || titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -98,6 +151,9 @@ class CreateEventScreenState extends State<CreateEventScreen> {
       type: selectedType!,
       date: selectedDate,
       time: selectedTime,
+      latitude: selectedLatitude,
+      longitude: selectedLongitude,
+      imagePath: selectedImagePath,
     );
 
     // Add event to the shared list
@@ -118,13 +174,16 @@ class CreateEventScreenState extends State<CreateEventScreen> {
   void updateEvent() {
     final updatedEvent = Event(
       id: widget.event!.id,
-      title: titleController.text,
+      title: titleController.text.trim(),
       type: selectedType!,
-      date: selectedDate!,
-      time: selectedTime!,
+      date: selectedDate,
+      time: selectedTime,
+      latitude: selectedLatitude,
+      longitude: selectedLongitude,
+      imagePath: selectedImagePath,
     );
 
-    final index = events.indexWhere((e) => e.id == updatedEvent.id);
+    final index = events.indexWhere((event) => event.id == updatedEvent.id);
 
     if (index != -1) {
       events[index] = updatedEvent;
@@ -363,37 +422,137 @@ class CreateEventScreenState extends State<CreateEventScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "LOCATION",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      InkWell(
+                        onTap: selectLocation,
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(),
+                            suffixIcon: Icon(Icons.location_on),
+                          ),
+                          child: Text(
+                            selectedLatitude != null &&
+                                    selectedLongitude != null
+                                ? 'Lat: ${selectedLatitude!.toStringAsFixed(4)}, '
+                                      'Lng: ${selectedLongitude!.toStringAsFixed(4)}'
+                                : 'Select Location',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "PHOTO",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black54,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      InkWell(
+                        onTap: selectImage,
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(),
+                            suffixIcon: Icon(Icons.photo),
+                          ),
+                          child: Text(
+                            selectedImagePath != null
+                                ? 'Image Selected'
+                                : 'Select Image',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
 
             const SizedBox(height: 20),
 
             // Location and Photo Buttons
-            Row(
+            /*Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.location_on_outlined),
-                    label: const Text("Add Location"),
-                    onPressed: () {
-                      context.go('/map');
-                    },
+                    label: const Text('Add Location'),
+                    onPressed: selectLocation,
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.photo_outlined),
-                    label: const Text("Add Photos"),
-                    onPressed: () {
-                      context.go('/photos');
-                    },
+                    label: const Text('Add Photos'),
+                    onPressed: selectImage,
                   ),
                 ),
               ],
-            ),
+            ),*/
+            const SizedBox(height: 15),
+
+            // Display selected coordinates
+            if (selectedLatitude != null && selectedLongitude != null)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.location_on, color: Colors.indigo),
+                  title: const Text('Event Location'),
+                  subtitle: Text(
+                    'Latitude: $selectedLatitude\n'
+                    'Longitude: $selectedLongitude',
+                  ),
+                ),
+              ),
+
+            // Display selected image
+            if (selectedImagePath != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: kIsWeb
+                      ? Image.network(
+                          selectedImagePath!,
+                          height: 180,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.file(
+                          File(selectedImagePath!),
+                          height: 180,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                ),
+              ),
 
             const SizedBox(height: 30),
 
@@ -421,6 +580,9 @@ class CreateEventScreenState extends State<CreateEventScreen> {
                       type: selectedType!,
                       date: selectedDate,
                       time: selectedTime,
+                      latitude: selectedLatitude,
+                      longitude: selectedLongitude,
+                      imagePath: selectedImagePath,
                     );
 
                     events.add(newEvent);
