@@ -1,0 +1,50 @@
+# dataconnect/events/mutations.gql
+mutation CreateEvent(
+  $title: String!
+  $eventType: String!
+  $eventDate: Date!
+  $eventTime: String!
+  $latitude: Float
+  $longitude: Float
+  $imagePath: String
+) @auth(level: PUBLIC) {
+  event_insert(
+    data: {
+      title: $title
+      eventType: $eventType
+      eventDate: $eventDate
+      eventTime: $eventTime
+      latitude: $latitude
+      longitude: $longitude
+      imagePath: $imagePath
+    }
+  )
+}
+
+mutation UpdateEvent(
+  $id: UUID!
+  $title: String!
+  $eventType: String!
+  $eventDate: Date!
+  $eventTime: String!
+  $latitude: Float
+  $longitude: Float
+  $imagePath: String
+) @auth(level: PUBLIC) {
+  event_update(
+    id: $id
+    data: {
+      title: $title
+      eventType: $eventType
+      eventDate: $eventDate
+      eventTime: $eventTime
+      latitude: $latitude
+      longitude: $longitude
+      imagePath: $imagePath
+    }
+  )
+}
+
+mutation DeleteEvent($id: UUID!) @auth(level: PUBLIC) {
+  event_delete(id: $id)
+}

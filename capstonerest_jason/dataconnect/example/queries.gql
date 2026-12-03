@@ -1,0 +1,15 @@
+# dataconnect/events/queries.gql
+# NOTE: @auth(level: PUBLIC) lets anyone call this. Fine for development;
+# switch to USER (and add a userId column) before shipping.
+query ListEvents @auth(level: PUBLIC) {
+  events(orderBy: [{ eventDate: ASC }, { eventTime: ASC }]) {
+    id
+    title
+    eventType
+    eventDate
+    eventTime
+    latitude
+    longitude
+    imagePath
+  }
+}

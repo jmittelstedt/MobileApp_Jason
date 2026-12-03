@@ -1,0 +1,11 @@
+# dataconnect/schema/schema.gql
+# Each @table becomes a Cloud SQL (PostgreSQL) table. "id" (UUID) is added automatically.
+type Event @table {
+  title: String!
+  eventType: String!
+  eventDate: Date!
+  eventTime: String!   # stored as "HH:mm"
+  latitude: Float
+  longitude: Float
+  imagePath: String
+}

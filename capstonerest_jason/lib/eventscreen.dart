@@ -1,10 +1,8 @@
 import 'package:capstonerest_jason/appdrawer.dart';
-import 'package:capstonerest_jason/geolocation.dart';
 import 'package:capstonerest_jason/listeventsscreen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'event_repository.dart';
 
@@ -28,6 +26,7 @@ class CreateEventScreenState extends State<CreateEventScreen> {
   double? selectedLatitude;
   double? selectedLongitude;
   String? selectedImagePath;
+  bool isSaving = false;
 
   final ImagePicker imagePicker = ImagePicker();
 
@@ -137,7 +136,8 @@ class CreateEventScreenState extends State<CreateEventScreen> {
     }
   }
 
-  void createEvent() {
+  // Creates a new event, or updates the existing one, in Firebase Data Connect.
+  Future<void> saveEvent() async {
     if (selectedType == null || titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -147,9 +147,10 @@ class CreateEventScreenState extends State<CreateEventScreen> {
       return;
     }
 
-    // Create a new event
-    final newEvent = Event(
-      id: DateTime.now().millisecondsSinceEpoch,
+    final isEditing = widget.event != null;
+
+    final event = Event(
+      id: widget.event?.id, // null for a new event
       title: titleController.text.trim(),
       type: selectedType!,
       date: selectedDate,
@@ -159,40 +160,34 @@ class CreateEventScreenState extends State<CreateEventScreen> {
       imagePath: selectedImagePath,
     );
 
-    // Add event to the shared list
-    events.add(newEvent);
+    setState(() => isSaving = true);
 
-    // Show success message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${newEvent.title} created successfully!')),
-    );
+    try {
+      if (isEditing) {
+        await EventRepository.instance.updateEvent(event);
+      } else {
+        await EventRepository.instance.createEvent(event);
+      }
 
-    // Navigate to List Events
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const CreateListEventScreen()),
-    );
-  }
+      if (!mounted) return;
 
-  void updateEvent() {
-    final updatedEvent = Event(
-      id: widget.event!.id,
-      title: titleController.text.trim(),
-      type: selectedType!,
-      date: selectedDate,
-      time: selectedTime,
-      latitude: selectedLatitude,
-      longitude: selectedLongitude,
-      imagePath: selectedImagePath,
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${event.title} ${isEditing ? 'updated' : 'created'} successfully!',
+          ),
+        ),
+      );
 
-    final index = events.indexWhere((event) => event.id == updatedEvent.id);
-
-    if (index != -1) {
-      events[index] = updatedEvent;
+      context.go('/list-events');
+    } catch (e) {
+      debugPrint('Failed to save event: $e');
+      if (!mounted) return;
+      setState(() => isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save the event. Try again.')),
+      );
     }
-    context.go('/list-events');
-    context.pop();
   }
 
   @override
@@ -432,26 +427,6 @@ class CreateEventScreenState extends State<CreateEventScreen> {
 
             const SizedBox(height: 20),
 
-            // Location and Photo Buttons
-            /*Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.location_on_outlined),
-                    label: const Text('Add Location'),
-                    onPressed: selectLocation,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.photo_outlined),
-                    label: const Text('Add Photos'),
-                    onPressed: selectImage,
-                  ),
-                ),
-              ],
-            ),*/
             const SizedBox(height: 15),
 
             // Display selected coordinates
@@ -495,47 +470,14 @@ class CreateEventScreenState extends State<CreateEventScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  if (widget.event == null) {
-                    if (selectedType == null ||
-                        titleController.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Please enter an event title and select a type.',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    final newEvent = Event(
-                      id: DateTime.now().millisecondsSinceEpoch,
-                      title: titleController.text.trim(),
-                      type: selectedType!,
-                      date: selectedDate,
-                      time: selectedTime,
-                      latitude: selectedLatitude,
-                      longitude: selectedLongitude,
-                      imagePath: selectedImagePath,
-                    );
-
-                    events.add(newEvent);
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          '${newEvent.title} created successfully!',
-                        ),
-                      ),
-                    );
-
-                    context.go('/list-events');
-                  } else {
-                    updateEvent();
-                  }
-                },
-                child: const Text('Create Event'),
+                onPressed: isSaving ? null : saveEvent,
+                child: isSaving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Create Event'),
               ),
             ),
           ],

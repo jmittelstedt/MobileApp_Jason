@@ -2,18 +2,12 @@ import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'dart:convert';
-
-import 'package:flutter/services.dart' show rootBundle;
-
 import 'event_repository.dart';
-
-// String jsonString = await rootBundle.loadString('assets/testdata.json');
-// pass the jsonString into the jsonDecode function to parse it into a List of dynamic objects
 
 // Event Model
 class Event {
-  final int id;
+  // null until the event has been saved (Data Connect generates the UUID)
+  final String? id;
   final String title;
   final String type;
   final DateTime date;
@@ -22,7 +16,7 @@ class Event {
   final double? longitude;
   final String? imagePath;
   Event({
-    required this.id,
+    this.id,
     required this.title,
     required this.type,
     required this.date,
@@ -37,7 +31,7 @@ class Event {
     final timeParts = json['time'].toString().split(':');
 
     return Event(
-      id: json['id'],
+      id: json['id']?.toString(),
       title: json['title'],
       type: json['type'],
       date: date,
@@ -78,12 +72,38 @@ class CreateListEventScreen extends StatefulWidget {
 }
 
 class _CreateListEventScreenState extends State<CreateListEventScreen> {
-  // Events collection
-  bool isLoading = false;
+  // Events collection (loaded from Firebase Data Connect)
+  List<Event> events = [];
+  bool isLoading = true;
+  String? errorMessage;
 
   @override
   void initState() {
     super.initState();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final loaded = await EventRepository.instance.listEvents();
+      if (!mounted) return;
+      setState(() {
+        events = loaded;
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Failed to load events: $e');
+      if (!mounted) return;
+      setState(() {
+        errorMessage = 'Could not load events.';
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -99,7 +119,11 @@ class _CreateListEventScreenState extends State<CreateListEventScreen> {
       drawer: const AppDrawer(),
 
       // Events List
-      body: events.isEmpty
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : errorMessage != null
+          ? _buildErrorState()
+          : events.isEmpty
           ? _buildEmptyState()
           : ListView.builder(
               itemCount: events.length,
@@ -123,6 +147,26 @@ class _CreateListEventScreenState extends State<CreateListEventScreen> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
         child: const Icon(Icons.add),
+      ),
+    );
+  }
+
+  // Error State
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline, size: 80, color: Colors.grey.shade400),
+          const SizedBox(height: 16),
+          Text(errorMessage!, style: const TextStyle(fontSize: 18)),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: _loadEvents,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
       ),
     );
   }
@@ -207,16 +251,8 @@ class _CreateListEventScreenState extends State<CreateListEventScreen> {
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
+                // Opens the Create Event screen in edit mode.
                 onEdit();
-                showEditEventDialog(
-                  context,
-                  event,
-                  onSave: (updatedEvent) {
-                    setState(() {
-                      // Replace the old event in your list with updatedEvent
-                    });
-                  },
-                );
               },
               child: const Text('Edit'),
             ),
@@ -234,109 +270,23 @@ class _CreateListEventScreenState extends State<CreateListEventScreen> {
     context.go('/events', extra: event);
   }
 
-  void deleteEvent(BuildContext context, Event event) {
-    setState(() {
-      events.removeWhere((item) => item.id == event.id);
-    });
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('"${event.title}" deleted')));
-  }
-}
-
-void showEditEventDialog(
-  BuildContext context,
-  Event event, {
-  required ValueChanged<Event> onSave,
-}) {
-  final titleController = TextEditingController(text: event.title);
-  final typeController = TextEditingController(text: event.type);
-  DateTime selectedDate = event.date;
-  TimeOfDay selectedTime = event.time;
-
-  showDialog(
-    context: context,
-    builder: (dialogContext) {
-      return StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
-            title: const Text('Edit Event'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: titleController,
-                    decoration: const InputDecoration(labelText: 'Title'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: typeController,
-                    decoration: const InputDecoration(labelText: 'Type'),
-                  ),
-                  const SizedBox(height: 16),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Date: ${selectedDate.month}/${selectedDate.day}/${selectedDate.year}',
-                    ),
-                    trailing: const Icon(Icons.calendar_today),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: selectedDate,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        setDialogState(() => selectedDate = picked);
-                      }
-                    },
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('Time: ${selectedTime.format(context)}'),
-                    trailing: const Icon(Icons.access_time),
-                    onTap: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: selectedTime,
-                      );
-                      if (picked != null) {
-                        setDialogState(() => selectedTime = picked);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (titleController.text.trim().isEmpty) return;
-
-                  final updatedEvent = Event(
-                    id: event.id,
-                    title: titleController.text.trim(),
-                    type: typeController.text.trim(),
-                    date: selectedDate,
-                    time: selectedTime,
-                  );
-
-                  Navigator.pop(dialogContext);
-                  onSave(updatedEvent);
-                },
-                child: const Text('Save'),
-              ),
-            ],
-          );
-        },
+  Future<void> deleteEvent(BuildContext context, Event event) async {
+    try {
+      await EventRepository.instance.deleteEvent(event.id!);
+      if (!mounted) return;
+      setState(() {
+        events.removeWhere((item) => item.id == event.id);
+      });
+      ScaffoldMessenger.of(this.context)
+          .showSnackBar(SnackBar(content: Text('"${event.title}" deleted')));
+    } catch (e) {
+      debugPrint('Failed to delete event: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('Could not delete the event.')),
       );
-    },
-  );
+    }
+  }
 }
 
 // Event Card
