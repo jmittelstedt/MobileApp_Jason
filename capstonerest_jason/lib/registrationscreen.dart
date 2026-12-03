@@ -116,6 +116,14 @@ class _CreateRegistrationScreenState extends State<CreateRegistrationScreen> {
               obscureText: true,
             ),
 
+            const Text(
+              'Must be at least 6 characters',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey, // Use Colors.red for error messages
+              ),
+            ),
+
             const SizedBox(height: 30),
 
             // Number of Tickets
@@ -134,6 +142,14 @@ class _CreateRegistrationScreenState extends State<CreateRegistrationScreen> {
               controller: confirmPasswordController,
               hint: 'Confirm your password',
               obscureText: true,
+            ),
+
+            const Text(
+              'Must be at least 6 characters',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey, // Use Colors.red for error messages
+              ),
             ),
 
             const SizedBox(height: 50),

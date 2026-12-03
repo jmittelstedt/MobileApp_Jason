@@ -1,3 +1,4 @@
+import 'package:capstonerest_jason/loginstate.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,9 +60,9 @@ class AppDrawer extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.login),
-            title: const Text("Login"),
-            onTap: () => context.go('/login'),
+            leading: const Icon(Icons.logout),
+            title: const Text("Logout"),
+            onTap: () => {loginState.logout(), context.go('/login')},
           ),
         ],
       ),

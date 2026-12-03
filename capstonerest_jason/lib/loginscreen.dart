@@ -113,21 +113,6 @@ class _CreateLoginScreenState extends State<CreateLoginScreen> {
                   width: 140,
                   height: 45,
                   child: ElevatedButton(
-                    /*
-                    onPressed: () {
-                      final String user = _userController.text.trim();
-                      final String password = _passwordController.text.trim();
-                      if (user == "jason" && password == "password") {
-                        loginState.login();
-                        context.go('/');
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Invalid username or password'),
-                          ),
-                        );
-                      }
-                    },  */
                     onPressed: () async {
                       try {
                         await FirebaseAuth.instance.signInWithEmailAndPassword(
