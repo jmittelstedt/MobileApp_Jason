@@ -1,3 +1,4 @@
+import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:capstonerest_jason/calendarscreen.dart';
 import 'package:capstonerest_jason/eventscreen.dart';
 import 'package:capstonerest_jason/listeventsscreen.dart';
@@ -7,6 +8,7 @@ import 'package:capstonerest_jason/mapscreen.dart';
 import 'package:capstonerest_jason/photoscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:capstonerest_jason/loginstate.dart';
 
 void main() {
   runApp(const ReminderApp());
@@ -15,6 +17,27 @@ void main() {
 /// ROUTER
 final GoRouter _router = GoRouter(
   initialLocation: '/',
+  refreshListenable: loginState,
+  redirect: (context, state) {
+    final isLoggedIn = loginState.isLoggedIn;
+    final location = state.matchedLocation;
+
+    // Pages reachable without being logged in
+    final isAuthRoute = location == '/login' || location == '/register';
+
+    // Not logged in -> force to login (unless already on login/register)
+    if (!isLoggedIn && !isAuthRoute) {
+      return '/login';
+    }
+
+    // Logged in -> keep them away from login/register
+    if (isLoggedIn && isAuthRoute) {
+      return '/';
+    }
+
+    // No redirect needed
+    return null;
+  },
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
     GoRoute(
@@ -74,89 +97,32 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("NextGen Reminder"), centerTitle: true),
-      drawer: Drawer(
-        child: ListView(
+      drawer: const AppDrawer(),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
           children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Colors.indigo),
+            Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const SizedBox(height: 20),
+                  const Icon(
                     Icons.notifications_active,
-                    color: Colors.white,
-                    size: 60,
+                    color: Colors.indigo,
+                    size: 100,
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    "NextGen Reminder",
-                    style: TextStyle(color: Colors.white, fontSize: 22),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "NextGen Reminder App",
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center, // Ensures multi-line text stays centered on smaller screens
                   ),
                 ],
               ),
             ),
 
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text("Home"),
-              onTap: () => context.go('/'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.event),
-              title: const Text("Create Event"),
-              onTap: () => context.go('/events'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.event),
-              title: const Text("List Events"),
-              onTap: () => context.go('/list-events'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.calendar_month),
-              title: const Text("Calendar"),
-              onTap: () => context.go('/calendar'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.map),
-              title: const Text("Map"),
-              onTap: () => context.go('/map'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text("Photos"),
-              onTap: () => context.go('/photos'),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.login),
-              title: const Text("Login"),
-              onTap: () => context.go('/login'),
-            ),
-          ],
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-
-            const Icon(
-              Icons.notifications_active,
-              color: Colors.indigo,
-              size: 100,
-            ),
-
-            const SizedBox(height: 20),
-
-            const Text(
-              "NextGen Reminder App",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 10),
-
-            const Text(
+            /*const Text(
               "Welcome, $username",
               style: TextStyle(fontSize: 18, color: Colors.grey),
             ),
@@ -199,7 +165,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
+            ), */
           ],
         ),
       ),

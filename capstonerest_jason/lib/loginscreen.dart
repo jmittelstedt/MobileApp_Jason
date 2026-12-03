@@ -1,8 +1,25 @@
+import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:capstonerest_jason/loginstate.dart';
 
-class CreateLoginScreen extends StatelessWidget {
+class CreateLoginScreen extends StatefulWidget {
   const CreateLoginScreen({super.key});
+
+  @override
+  State<CreateLoginScreen> createState() => _CreateLoginScreenState();
+}
+
+class _CreateLoginScreenState extends State<CreateLoginScreen> {
+  final TextEditingController _userController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _userController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,81 +34,7 @@ class CreateLoginScreen extends StatelessWidget {
       ),
 
       // Navigation Drawer
-      drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            const DrawerHeader(
-              decoration: BoxDecoration(color: Colors.indigo),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.notifications_active,
-                    color: Colors.white,
-                    size: 60,
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'NextGen Reminder',
-                    style: TextStyle(color: Colors.white, fontSize: 22),
-                  ),
-                ],
-              ),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Home'),
-              onTap: () => context.go('/'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.event),
-              title: const Text('Create Event'),
-              onTap: () => context.go('/events'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.event),
-              title: const Text("List Events"),
-              onTap: () => context.go('/list-events'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.calendar_month),
-              title: const Text('Calendar'),
-              onTap: () => context.go('/calendar'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.map),
-              title: const Text('Map'),
-              onTap: () => context.go('/map'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('Photos'),
-              onTap: () => context.go('/photos'),
-            ),
-
-            const Divider(),
-
-            ListTile(
-              leading: const Icon(Icons.login),
-              title: const Text('Login'),
-              onTap: () => context.go('/login'),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.person_add),
-              title: const Text('Register'),
-              onTap: () => context.go('/register'),
-            ),
-          ],
-        ),
-      ),
+      drawer: const AppDrawer(),
 
       // Login Form
       body: SafeArea(
@@ -119,6 +62,7 @@ class CreateLoginScreen extends StatelessWidget {
               const SizedBox(height: 12),
 
               TextField(
+                controller: _userController,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
@@ -144,6 +88,7 @@ class CreateLoginScreen extends StatelessWidget {
               const SizedBox(height: 12),
 
               TextField(
+                controller: _passwordController,
                 obscureText: true,
                 decoration: InputDecoration(
                   filled: true,
@@ -168,7 +113,18 @@ class CreateLoginScreen extends StatelessWidget {
                   height: 45,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Add login functionality here.
+                      final String user = _userController.text.trim();
+                      final String password = _passwordController.text.trim();
+                      if (user == "jason" && password == "password") {
+                        loginState.login();
+                        context.go('/');
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Invalid username or password'),
+                          ),
+                        );
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0066FF),
