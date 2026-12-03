@@ -160,35 +160,47 @@ class _CreateRegistrationScreenState extends State<CreateRegistrationScreen> {
                 width: 180,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // Registration functionality goes here.
-                    if (nameController.text.isEmpty ||
-                        emailController.text.isEmpty ||
+                  onPressed: () async {
+                    // 1. Validate inputs first
+                    if (nameController.text.trim().isEmpty ||
+                        emailController.text.trim().isEmpty ||
                         passwordController.text.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please fill in all fields'),
-                        ),
+                        const SnackBar(content: Text('Please fill in all fields')),
                       );
                       return;
                     }
-                    if (passwordController.text !=
-                        confirmPasswordController.text) {
+
+                    if (passwordController.text != confirmPasswordController.text) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Passwords do not match')),
                       );
                       return;
                     }
-                    debugPrint('Register button pressed');
-                    var email = emailController.text.trim();
-                    var pw = passwordController.text.trim();
-                    debugPrint('Email: $email, Password: $pw');
-                    FirebaseAuth.instance.createUserWithEmailAndPassword(
-                      email: emailController.text.trim(),
-                      password: passwordController.text
-                          .trim(), // Firebase requires at least 6 characters
-                    );
-                    context.go('/login');
+
+                    // 2. Create the user and handle errors properly
+                    try {
+                      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+                        email: emailController.text.trim(),
+                        password: passwordController.text, // Don't trim passwords; spaces can be intentional
+                      );
+
+                      // Optional: Save the user's display name since you have a nameController
+                      await credential.user?.updateDisplayName(nameController.text.trim());
+
+                      if (!mounted) return;
+                      
+                      // Note: Firebase signs the user in automatically. 
+                      // If you still want them to go to '/login', sign them out first:
+                      // await FirebaseAuth.instance.signOut();
+                      // context.go('/login');
+                      
+                    } on FirebaseAuthException catch (e) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(e.message ?? 'Registration failed')),
+                      );
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0D2B52),
