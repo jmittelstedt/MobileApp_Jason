@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569748261747",
+    "project_id": "flutterfire-ui-codelab-9f7c7",
+    "storage_bucket": "flutterfire-ui-codelab-9f7c7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569748261747:android:3024af17320d5afaca1306",
+        "android_client_info": {
+          "package_name": "com.example.capstonerest_jason"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvbm15tEtXQHQd101GNkpUXQquc7a32aA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

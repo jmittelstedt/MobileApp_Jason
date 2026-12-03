@@ -2,6 +2,7 @@ import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:capstonerest_jason/loginstate.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class CreateLoginScreen extends StatefulWidget {
   const CreateLoginScreen({super.key});
@@ -112,6 +113,7 @@ class _CreateLoginScreenState extends State<CreateLoginScreen> {
                   width: 140,
                   height: 45,
                   child: ElevatedButton(
+                    /*
                     onPressed: () {
                       final String user = _userController.text.trim();
                       final String password = _passwordController.text.trim();
@@ -123,6 +125,20 @@ class _CreateLoginScreenState extends State<CreateLoginScreen> {
                           const SnackBar(
                             content: Text('Invalid username or password'),
                           ),
+                        );
+                      }
+                    },  */
+                    onPressed: () async {
+                      try {
+                        await FirebaseAuth.instance.signInWithEmailAndPassword(
+                          email: _userController.text.trim(),
+                          password: _passwordController.text,
+                        );
+                        // authState updates and the router redirects to '/'
+                      } on FirebaseAuthException catch (e) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(e.message ?? 'Login failed')),
                         );
                       }
                     },

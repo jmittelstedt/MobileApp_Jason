@@ -1,6 +1,7 @@
 import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class CreateRegistrationScreen extends StatefulWidget {
   const CreateRegistrationScreen({super.key});
@@ -145,6 +146,33 @@ class _CreateRegistrationScreenState extends State<CreateRegistrationScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     // Registration functionality goes here.
+                    if (nameController.text.isEmpty ||
+                        emailController.text.isEmpty ||
+                        passwordController.text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please fill in all fields'),
+                        ),
+                      );
+                      return;
+                    }
+                    if (passwordController.text !=
+                        confirmPasswordController.text) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Passwords do not match')),
+                      );
+                      return;
+                    }
+                    debugPrint('Register button pressed');
+                    var email = emailController.text.trim();
+                    var pw = passwordController.text.trim();
+                    debugPrint('Email: $email, Password: $pw');
+                    FirebaseAuth.instance.createUserWithEmailAndPassword(
+                      email: emailController.text.trim(),
+                      password: passwordController.text
+                          .trim(), // Firebase requires at least 6 characters
+                    );
+                    context.go('/login');
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0D2B52),
