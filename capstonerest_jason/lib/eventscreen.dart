@@ -2,6 +2,7 @@ import 'package:capstonerest_jason/appdrawer.dart';
 import 'package:capstonerest_jason/listeventsscreen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import 'event_repository.dart';
@@ -57,6 +58,23 @@ class CreateEventScreenState extends State<CreateEventScreen> {
       selectedLatitude = widget.event!.latitude;
       selectedLongitude = widget.event!.longitude;
       selectedImagePath = widget.event!.imagePath;
+    } else {
+      Geolocator.isLocationServiceEnabled().then((isEnabled) {
+        if (isEnabled) {
+          Geolocator.getCurrentPosition()
+              .then((position) {
+                setState(() {
+                  selectedLatitude = position.latitude;
+                  selectedLongitude = position.longitude;
+                });
+              })
+              .catchError((error) {
+                debugPrint('Error getting current location: $error');
+              });
+        } else {
+          debugPrint('Location services are disabled.');
+        }
+      });
     }
   }
 
@@ -96,14 +114,22 @@ class CreateEventScreenState extends State<CreateEventScreen> {
         "${date.year}";
   }
 
-  Future<void> selectLocation() async {
-    final result = await context.push<Map<String, double>>('/map');
+  Future<void> selectLocation(double? lat, double? lng) async {
+    var url = "/map?lat=$lat&lng=$lng";
+    final result = await context.push<Map<String, double>>(url);
+
+    debugPrint('In eventscreen: Location selected: $result');
 
     if (!mounted || result == null) return;
+
+    debugPrint('In eventscreen2: Location selected: $result');
 
     setState(() {
       selectedLatitude = result['lat'];
       selectedLongitude = result['lng'];
+      debugPrint(
+        'In eventscreen3: Location selected: $selectedLatitude, $selectedLongitude',
+      );
     });
   }
 
@@ -360,7 +386,9 @@ class CreateEventScreenState extends State<CreateEventScreen> {
                       ),
                       const SizedBox(height: 8),
                       InkWell(
-                        onTap: selectLocation,
+                        onTap: () {
+                          selectLocation(selectedLatitude, selectedLongitude);
+                        },
                         child: InputDecorator(
                           decoration: const InputDecoration(
                             filled: true,
@@ -421,19 +449,6 @@ class CreateEventScreenState extends State<CreateEventScreen> {
 
             const SizedBox(height: 15),
 
-            // Display selected coordinates
-            if (selectedLatitude != null && selectedLongitude != null)
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.location_on, color: Colors.indigo),
-                  title: const Text('Event Location'),
-                  subtitle: Text(
-                    'Latitude: $selectedLatitude\n'
-                    'Longitude: $selectedLongitude',
-                  ),
-                ),
-              ),
-
             // Display selected image
             if (selectedImagePath != null)
               Padding(
@@ -459,25 +474,20 @@ class CreateEventScreenState extends State<CreateEventScreen> {
             const SizedBox(height: 30),
 
             // Create Event Button
+            // Save Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  if (selectedLatitude == null || selectedLongitude == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please select a location first.'),
+                onPressed: isSaving ? null : saveEvent,
+                child: isSaving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        widget.event == null ? 'Save Event' : 'Update Event',
                       ),
-                    );
-                    return;
-                  }
-
-                  context.pop({
-                    'lat': selectedLatitude!,
-                    'lng': selectedLongitude!,
-                  });
-                },
-                child: const Text('Confirm Location'),
               ),
             ),
           ],

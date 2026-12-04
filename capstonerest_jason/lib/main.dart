@@ -60,7 +60,17 @@ final GoRouter _router = GoRouter(
       path: '/calendar',
       builder: (context, state) => const CreateCalendarScreen(),
     ),
-    GoRoute(path: '/map', builder: (context, state) => const CreateMapScreen()),
+    GoRoute(
+      path: '/map',
+      builder: (context, state) {
+        final latStr = state.uri.queryParameters['lat'];
+        final lngStr = state.uri.queryParameters['lng'];
+
+        final lat = double.tryParse(latStr ?? '') ?? 0.0;
+        final lng = double.tryParse(lngStr ?? '') ?? 0.0;
+        return CreateMapScreen(lat: lat, lng: lng);
+      },
+    ),
     GoRoute(
       path: '/photos',
       builder: (context, state) => const CreatePhotoScreen(),

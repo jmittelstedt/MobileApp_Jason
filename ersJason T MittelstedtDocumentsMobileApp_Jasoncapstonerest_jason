@@ -1,0 +1,218 @@
+warning: in the working copy of 'capstonerest_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'devtools_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'expensetracker_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'flutter_sqlite_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'flutter_tests_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'go_route_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'print_state_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rest_riverpod_jason/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test_packaging_1/android/build/reports/problems/problems-report.html', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/capstonerest_jason/ios/Runner/Info.plist b/capstonerest_jason/ios/Runner/Info.plist[m
+[1mindex a826ddf..4035418 100644[m
+[1m--- a/capstonerest_jason/ios/Runner/Info.plist[m
+[1m+++ b/capstonerest_jason/ios/Runner/Info.plist[m
+[36m@@ -29,6 +29,8 @@[m
+ 	<key>LSRequiresIPhoneOS</key>[m
+ 	<key>NSCameraUsageDescription</key>[m
+ 	<string>We need camera access so you can take photos.</string>[m
+[32m+[m	[32m<key>NSLocationWhenInUseUsageDescription</key>[m
+[32m+[m	[32m<string>NextGen Reminder needs your location to save event locations.</string>[m
+ 	<true/>[m
+ 	<key>UIApplicationSceneManifest</key>[m
+ 	<dict>[m
+[1mdiff --git a/capstonerest_jason/lib/eventscreen.dart b/capstonerest_jason/lib/eventscreen.dart[m
+[1mindex ab67f47..034f1a9 100644[m
+[1m--- a/capstonerest_jason/lib/eventscreen.dart[m
+[1m+++ b/capstonerest_jason/lib/eventscreen.dart[m
+[36m@@ -3,6 +3,7 @@[m [mimport 'package:capstonerest_jason/listeventsscreen.dart';[m
+ import 'package:flutter/foundation.dart';[m
+ import 'package:flutter/material.dart';[m
+ import 'package:go_router/go_router.dart';[m
+[32m+[m[32mimport 'package:geolocator/geolocator.dart';[m
+ [m
+ import 'event_repository.dart';[m
+ [m
+[36m@@ -10,6 +11,8 @@[m [mimport 'dart:io';[m
+ [m
+ import 'package:image_picker/image_picker.dart';[m
+ [m
+[32m+[m[32mimport 'dart:math';[m
+[32m+[m
+ class CreateEventScreen extends StatefulWidget {[m
+   const CreateEventScreen({super.key, this.event});[m
+ [m
+[36m@@ -66,6 +69,23 @@[m [mclass CreateEventScreenState extends State<CreateEventScreen> {[m
+     super.dispose();[m
+   }[m
+ [m
+[32m+[m[32m  void getRandomCoordinates() {[m
+[32m+[m[32m    final random = Random();[m
+[32m+[m
+[32m+[m[32m    // Generates a random latitude between -90.0 and 90.0[m
+[32m+[m[32m    double randomLat = -90.0 + random.nextDouble() * 180.0;[m
+[32m+[m
+[32m+[m[32m    // Generates a random longitude between -180.0 and 180.0[m
+[32m+[m[32m    double randomLng = -180.0 + random.nextDouble() * 360.0;[m
+[32m+[m
+[32m+[m[32m    setState(() {[m
+[32m+[m[32m      // Format to 5 decimal places to match your current UI[m
+[32m+[m[32m      selectedLatitude = double.parse(randomLat.toStringAsFixed(6));[m
+[32m+[m
+[32m+[m[32m      selectedLongitude = double.parse(randomLng.toStringAsFixed(6));[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m
+   Future<void> pickDate() async {[m
+     final picked = await showDatePicker([m
+       context: context,[m
+[36m@@ -120,6 +140,63 @@[m [mclass CreateEventScreenState extends State<CreateEventScreen> {[m
+     }[m
+   }[m
+ [m
+[32m+[m[32m  Future<void> getCurrentLocation() async {[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      // Check whether location services are enabled.[m
+[32m+[m[32m      if (!kIsWeb) {[m
+[32m+[m[32m        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();[m
+[32m+[m
+[32m+[m[32m        if (!serviceEnabled) {[m
+[32m+[m[32m          throw Exception('Please enable location services.');[m
+[32m+[m[32m        }[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      // Check location permission.[m
+[32m+[m[32m      LocationPermission permission = await Geolocator.checkPermission();[m
+[32m+[m
+[32m+[m[32m      if (permission == LocationPermission.denied) {[m
+[32m+[m[32m        permission = await Geolocator.requestPermission();[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (permission == LocationPermission.denied) {[m
+[32m+[m[32m        throw Exception('Location permission was denied.');[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (permission == LocationPermission.deniedForever) {[m
+[32m+[m[32m        throw Exception([m
+[32m+[m[32m          'Location permission is permanently denied. '[m
+[32m+[m[32m          'Please enable it in your device settings.',[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      // Get the current device location.[m
+[32m+[m[32m      Position position = await Geolocator.getCurrentPosition([m
+[32m+[m[32m        locationSettings: const LocationSettings([m
+[32m+[m[32m          accuracy: LocationAccuracy.high,[m
+[32m+[m[32m          timeLimit: Duration(seconds: 20),[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      if (!mounted) return;[m
+[32m+[m
+[32m+[m[32m      setState(() {[m
+[32m+[m[32m        selectedLatitude = position.latitude;[m
+[32m+[m[32m        selectedLongitude = position.longitude;[m
+[32m+[m[32m      });[m
+[32m+[m
+[32m+[m[32m      ScaffoldMessenger.of(context).showSnackBar([m
+[32m+[m[32m        const SnackBar([m
+[32m+[m[32m          content: Text('Current location retrieved successfully!'),[m
+[32m+[m[32m        ),[m
+[32m+[m[32m      );[m
+[32m+[m[32m    } catch (e) {[m
+[32m+[m[32m      if (!mounted) return;[m
+[32m+[m
+[32m+[m[32m      ScaffoldMessenger.of(context)[m
+[32m+[m[32m          .showSnackBar(SnackBar(content: Text('Unable to get location: $e')));[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+   Widget displayPickedImage(XFile pickedFile) {[m
+     if (kIsWeb) {[m
+       // On web, pickedFile.path is a blob URL[m
+[36m@@ -360,20 +437,20 @@[m [mclass CreateEventScreenState extends State<CreateEventScreen> {[m
+                       ),[m
+                       const SizedBox(height: 8),[m
+                       InkWell([m
+[31m-                        onTap: selectLocation,[m
+[32m+[m[32m                        onTap: getRandomCoordinates,[m
+                         child: InputDecorator([m
+                           decoration: const InputDecoration([m
+                             filled: true,[m
+                             fillColor: Colors.white,[m
+                             border: OutlineInputBorder(),[m
+[31m-                            suffixIcon: Icon(Icons.location_on),[m
+[32m+[m[32m                            suffixIcon: Icon(Icons.my_location),[m
+                           ),[m
+                           child: Text([m
+                             selectedLatitude != null &&[m
+                                     selectedLongitude != null[m
+[31m-                                ? 'Lat: ${selectedLatitude!.toStringAsFixed(4)}, '[m
+[31m-                                      'Lng: ${selectedLongitude!.toStringAsFixed(4)}'[m
+[31m-                                : 'Select Location',[m
+[32m+[m[32m                                ? 'Lat: ${selectedLatitude!.toStringAsFixed(6)}, '[m
+[32m+[m[32m                                      'Lng: ${selectedLongitude!.toStringAsFixed(6)}'[m
+[32m+[m[32m                                : 'Get Current Location',[m
+                           ),[m
+                         ),[m
+                       ),[m
+[36m@@ -426,11 +503,15 @@[m [mclass CreateEventScreenState extends State<CreateEventScreen> {[m
+               Card([m
+                 child: ListTile([m
+                   leading: const Icon(Icons.location_on, color: Colors.indigo),[m
+[31m-                  title: const Text('Event Location'),[m
+[32m+[m[32m                  title: const Text('Current Device Location'),[m
+                   subtitle: Text([m
+[31m-                    'Latitude: $selectedLatitude\n'[m
+[32m+[m[32m                    'Latitude: $selectedLatitude.\n'[m
+                     'Longitude: $selectedLongitude',[m
+                   ),[m
+[32m+[m[32m                  trailing: IconButton([m
+[32m+[m[32m                    icon: const Icon(Icons.refresh),[m
+[32m+[m[32m                    onPressed: getCurrentLocation,[m
+[32m+[m[32m                  ),[m
+                 ),[m
+               ),[m
+ [m
+[36m@@ -462,22 +543,13 @@[m [mclass CreateEventScreenState extends State<CreateEventScreen> {[m
+             SizedBox([m
+               width: double.infinity,[m
+               child: ElevatedButton([m
+[31m-                onPressed: () {[m
+[31m-                  if (selectedLatitude == null || selectedLongitude == null) {[m
+[31m-                    ScaffoldMessenger.of(context).showSnackBar([m
+[31m-                      const SnackBar([m
+[31m-                        content: Text('Please select a location first.'),[m
+[31m-                      ),[m
+[31m-                    );[m
+[31m-                    return;[m
+[31m-                  }[m
+[31m-[m
+[31m-                  context.pop({[m
+[31m-                    'lat': selectedLatitude!,[m
+[31m-                    'lng': selectedLongitude!,[m
+[31m-                  });[m
+[31m-                },[m
+[31m-                child: const Text('Confirm Location'),[m
+[32m+[m[32m                onPressed: isSaving ? null : saveEvent,[m
+[32m+[m[32m                style: ElevatedButton.styleFrom([m
+[32m+[m[32m                  backgroundColor: Colors.indigo,[m
+[32m+[m[32m                  foregroundColor: Colors.white,[m
+[32m+[m[32m                  padding: const EdgeInsets.all(16),[m
+[32m+[m[32m                ),[m
+[32m+[m[32m                child: Text(isSaving ? 'Saving Event...' : 'Save Event'),[m
+               ),[m
+             ),[m
+           ],[m
+[1mdiff --git a/capstonerest_jason/pubspec.yaml b/capstonerest_jason/pubspec.yaml[m
+[1mindex 847211a..3dd0c85 100644[m
+[1m--- a/capstonerest_jason/pubspec.yaml[m
+[1m+++ b/capstonerest_jason/pubspec.yaml[m
+[36m@@ -54,7 +54,7 @@[m [mdependencies:[m
+ [m
+   flutter_map: ^8.4.0[m
+   latlong2: ^0.10.1[m
+[31m-  geolocator: ^14.1.2[m
+[32m+[m[32m  geolocator: ^14.0.1[m
+ [m
+   image_picker: ^1.2.4[m
+ [m
