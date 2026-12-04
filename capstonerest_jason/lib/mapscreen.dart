@@ -122,6 +122,14 @@ class _CreateMapScreenState extends State<CreateMapScreen> {
             },
             child: const Icon(Icons.remove),
           ),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+            heroTag: 'zoomIn',
+            onPressed: () {
+              context.go('/events');
+            },
+            child: const Icon(Icons.arrow_back),
+          ),
         ],
       ),
     );

@@ -99,18 +99,12 @@ class CreateEventScreenState extends State<CreateEventScreen> {
   Future<void> selectLocation() async {
     final result = await context.push<Map<String, double>>('/map');
 
-    if (result != null) {
-      setState(() {
-        selectedLatitude = result['latitude'];
-        selectedLongitude = result['longitude'];
-      });
-    }
-    if (selectedLatitude != null && selectedLongitude != null) {
-      context.pop<Map<String, double>>({
-        'latitude': selectedLatitude!,
-        'longitude': selectedLongitude!,
-      });
-    }
+    if (!mounted || result == null) return;
+
+    setState(() {
+      selectedLatitude = result['lat'];
+      selectedLongitude = result['lng'];
+    });
   }
 
   Future<void> selectImage() async {
@@ -364,9 +358,7 @@ class CreateEventScreenState extends State<CreateEventScreen> {
                           color: Colors.black54,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       InkWell(
                         onTap: selectLocation,
                         child: InputDecorator(
@@ -470,14 +462,22 @@ class CreateEventScreenState extends State<CreateEventScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: isSaving ? null : saveEvent,
-                child: isSaving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Create Event'),
+                onPressed: () {
+                  if (selectedLatitude == null || selectedLongitude == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please select a location first.'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  context.pop({
+                    'lat': selectedLatitude!,
+                    'lng': selectedLongitude!,
+                  });
+                },
+                child: const Text('Confirm Location'),
               ),
             ),
           ],
