@@ -308,138 +308,132 @@ class CreateEventScreenState extends State<CreateEventScreen> {
 
             const SizedBox(height: 20),
 
-            // Date and Time
-            Row(
+            // Date
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "DATE",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black54,
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      InkWell(
-                        onTap: pickDate,
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.calendar_today),
-                          ),
-                          child: Text(formatDate(selectedDate)),
-                        ),
-                      ),
-                    ],
+                const Text(
+                  "DATE",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
                   ),
                 ),
 
-                const SizedBox(width: 16),
+                const SizedBox(height: 8),
 
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "TIME",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black54,
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      InkWell(
-                        onTap: pickTime,
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.access_time),
-                          ),
-                          child: Text(selectedTime.format(context)),
-                        ),
-                      ),
-                    ],
+                InkWell(
+                  onTap: pickDate,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.calendar_today),
+                    ),
+                    child: Text(formatDate(selectedDate)),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "LOCATION",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black54,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: () {
-                          selectLocation(selectedLatitude, selectedLongitude);
-                        },
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.location_on),
-                          ),
-                          child: Text(
-                            selectedLatitude != null &&
-                                    selectedLongitude != null
-                                ? 'Lat: ${selectedLatitude!.toStringAsFixed(4)}, '
-                                      'Lng: ${selectedLongitude!.toStringAsFixed(4)}'
-                                : 'Select Location',
-                          ),
-                        ),
-                      ),
-                    ],
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // Time
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "TIME",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "PHOTO",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black54,
-                        ),
-                      ),
 
-                      const SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-                      InkWell(
-                        onTap: selectImage,
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.photo),
-                          ),
-                          child: Text(
-                            selectedImagePath != null
-                                ? 'Image Selected'
-                                : 'Select Image',
-                          ),
-                        ),
-                      ),
-                    ],
+                InkWell(
+                  onTap: pickTime,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.access_time),
+                    ),
+                    child: Text(selectedTime.format(context)),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // Location
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "LOCATION",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                InkWell(
+                  onTap: () {
+                    selectLocation(selectedLatitude, selectedLongitude);
+                  },
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.location_on),
+                    ),
+                    child: Text(
+                      selectedLatitude != null && selectedLongitude != null
+                          ? 'Lat: ${selectedLatitude!.toStringAsFixed(4)}, '
+                                'Lng: ${selectedLongitude!.toStringAsFixed(4)}'
+                          : 'Select Location',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // Photo
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "PHOTO",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black54,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                InkWell(
+                  onTap: selectImage,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(),
+                      suffixIcon: Icon(Icons.photo),
+                    ),
+                    child: Text(
+                      selectedImagePath != null
+                          ? 'Image Selected'
+                          : 'Select Image',
+                    ),
                   ),
                 ),
               ],
