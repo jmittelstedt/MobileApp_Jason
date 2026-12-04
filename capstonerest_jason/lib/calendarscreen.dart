@@ -1,4 +1,7 @@
+import 'dart:collection';
+
 import 'package:capstonerest_jason/appdrawer.dart';
+import 'package:capstonerest_jason/event_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -17,11 +20,52 @@ class _CreateCalendarScreenState extends State<CreateCalendarScreen> {
   DateTime? _selectedDay = DateTime.now();
 
   // Events organized by calendar date.
-  final Map<DateTime, List<String>> _events = {};
+  final LinkedHashMap<DateTime, List<String>> _events =
+      LinkedHashMap<DateTime, List<String>>(
+        equals: isSameDay,
+        hashCode: (key) => key.day * 1000000 + key.month * 10000 + key.year,
+      );
 
   List<String> _getEventsForDay(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
     return _events[date] ?? [];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _events[DateTime(
+          DateTime.now().year,
+          DateTime.now().month,
+          DateTime.now().day,
+        )] =
+        [];
+
+    loadCalendarEvents();
+  }
+
+  Future<void> loadCalendarEvents() async {
+    final loadedEvents = await EventRepository.instance.listEvents();
+
+    setState(() {
+      _events.clear();
+
+      for (final event in loadedEvents) {
+        final eventDate = DateTime(
+          event.date.year,
+          event.date.month,
+          event.date.day,
+        );
+
+        _events.putIfAbsent(eventDate, () => []);
+        _events[eventDate]!.add(event.title);
+      }
+    });
+  }
+
+  List<String> getEventsForDay(DateTime day) {
+    return _events[DateTime(day.year, day.month, day.day)] ?? [];
   }
 
   void _addEvent() {
