@@ -48,16 +48,6 @@ class AppDrawer extends StatelessWidget {
             title: const Text("Calendar"),
             onTap: () => context.go('/calendar'),
           ),
-          ListTile(
-            leading: const Icon(Icons.map),
-            title: const Text("Map"),
-            onTap: () => context.go('/map'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_camera),
-            title: const Text("Photos"),
-            onTap: () => context.go('/photos'),
-          ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
